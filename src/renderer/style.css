@@ -1,7 +1,7 @@
 /* Picline - Oberfläche. Farben kommen als CSS-Variablen aus theme.js (hell/dunkel + Akzentfarbe). */
 :root {
   --radius: 10px;
-  --radius-sm: 7px;
+  --radius-sm: 6px;
   --ui-font: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Noto Sans", sans-serif;
   --side-w: 288px;
 }
@@ -68,7 +68,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .stage canvas.view { position: absolute; inset: 0; display: block; touch-action: none; }
 .text-input { position: absolute; z-index: 3; margin: 0; border: 0; outline: none; resize: none; overflow: hidden; background: transparent; color: transparent; white-space: pre; box-sizing: border-box; min-width: 40px; }
 .text-input::selection { background: rgba(37, 99, 235, 0.3); color: transparent; }
-.drop-hint { position: absolute; inset: 14px; z-index: 5; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: 16px; background: var(--accent-soft); color: var(--text); font-size: 15px; font-weight: 600; pointer-events: none; }
+.drop-hint { position: absolute; inset: 14px; z-index: 5; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: var(--radius); background: var(--accent-soft); color: var(--text); font-size: 15px; font-weight: 600; pointer-events: none; }
 
 /* Start-Bildschirm */
 .welcome { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; overflow: auto; padding: 24px; background: var(--canvas-bg); }
@@ -92,7 +92,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .welcome-hint { margin-top: 22px; color: var(--muted); font-size: 12px; }
 
 /* ---------------------------------------------------------------- Ansehen-Modus (wie Cutline): nur das Bild */
-.mode-btn { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 14px; margin-right: 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font-weight: 600; cursor: default; }
+.mode-btn { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 14px; margin-right: 6px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--panel2); color: var(--text); font-weight: 600; cursor: default; }
 .mode-btn:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
 .mode-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); box-shadow: 0 6px 18px -8px var(--accent); }
 .view-only { display: none !important; }
@@ -108,7 +108,7 @@ body.viewing .quick { flex: 1; justify-content: flex-end; }
 body.fullscreen #topbar, body.fullscreen .tabrow, body.fullscreen #side, body.fullscreen #statusbar { display: none !important; }
 body.fullscreen .stage { background: #000; }
 .fs-bar { display: none; }
-body.fullscreen .fs-bar { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 6; display: flex; gap: 2px; padding: 6px; border-radius: 14px;
+body.fullscreen .fs-bar { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 6; display: flex; gap: 2px; padding: 6px; border-radius: var(--radius);
   background: rgba(20, 22, 28, 0.78); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(12px); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); transition: opacity 0.25s, transform 0.25s; }
 body.fullscreen .fs-bar .icon-btn { color: #e8eaf0; }
 body.fullscreen .fs-bar .icon-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
@@ -124,7 +124,7 @@ body.no-side .side { display: none; }
 .side-title { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 /* minmax(0, 1fr): lange Wörter (Weichzeichnen, Прямоугольник ...) machen die Spalten nicht breiter als das Panel */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 74px; padding: 10px 3px 8px; border: 2px solid transparent; border-radius: 12px; background: var(--panel2); color: var(--text); font-size: 11.5px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; hyphens: auto; cursor: default; }
+.tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 74px; padding: 10px 3px 8px; border: 2px solid transparent; border-radius: var(--radius); background: var(--panel2); color: var(--text); font-size: 11.5px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; hyphens: auto; cursor: default; }
 .tile .ico { color: var(--muted); }
 .tile:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .tile:hover .ico { color: var(--text); }
@@ -187,7 +187,7 @@ select.input { padding-right: 22px; }
 .palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(20px, 1fr)); gap: 4px; }
 .pal-swatch { aspect-ratio: 1; border-radius: 5px; border: 0; padding: 0; cursor: default; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
   background: linear-gradient(var(--c), var(--c)), repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 6px 6px; }
-.pal-swatch:hover { transform: scale(1.15); box-shadow: 0 0 0 2px var(--accent); }
+.pal-swatch:hover { box-shadow: 0 0 0 2px var(--accent); }
 .palette.recent { min-height: 20px; }
 
 /* Ebenen */
@@ -223,7 +223,7 @@ button.st:hover { background: var(--hover); color: var(--text); }
 .btn.danger { color: var(--danger); }
 .btn.small { height: 28px; padding: 0 10px; font-size: 12px; }
 .btn:disabled { opacity: 0.45; }
-.chip { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel2); cursor: default; font-size: 12px; }
+.chip { height: 26px; padding: 0 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--panel2); cursor: default; font-size: 12px; }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
