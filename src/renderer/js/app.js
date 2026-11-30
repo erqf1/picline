@@ -1334,7 +1334,9 @@ function applyLook() {
   }
   // Raster liegt auf dem Bild, nicht auf der Oberfläche: ein Grau, das auf hell und dunkel sichtbar ist
   // Acryl: Leinwand bleibt um das Bild herum durchsichtig, der Rauch kommt von der Oberfläche
-  app.view?.setColors({ bg: app.fullscreen ? '#000000' : acryl ? 'transparent' : vars.canvasBg, grid: 'rgba(118,118,128,0.42)' });
+  // Windows 11: grauer Grund um das Bild wie in Paint (die Inhaltsebene selbst ist fast weiß/fast schwarz)
+  const stageBg = sk === 'fluent' ? (dark ? '#1c1c1c' : '#e8e8e8') : vars.canvasBg;
+  app.view?.setColors({ bg: app.fullscreen ? '#000000' : acryl ? 'transparent' : stageBg, grid: 'rgba(118,118,128,0.42)' });
 }
 app.applyLook = applyLook;
 let systemDark = true;
