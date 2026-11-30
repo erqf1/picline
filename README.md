@@ -35,6 +35,7 @@ codesign --force --deep --sign - Picline.app   # nötig auf Apple Silicon
 ## Was drin ist
 
 - **Erst ansehen, dann bearbeiten** (wie Cutline): Geöffnete Bilder erscheinen ohne Werkzeuge – ziehen, zoomen, mit ←/→ durch den Ordner blättern. „Bearbeiten“ blendet Werkzeuge und Panels ein.
+- **Sieht aus wie das System:** unter Windows wie ein Programm von Windows 11 (Segoe UI Variable, Symbole von Windows, Mica unter Windows 11), unter Linux wie ein GNOME-Programm (Kopfleiste mit Umschalter, Werkzeuge als Karten). Einstellungen → Stil: Automatisch, Windows 11, GNOME, **Klassisch (altes Design)** oder Acryl; für den Fensterrahmen bietet Picline einen Neustart an. Im Browser bleibt das bisherige Aussehen.
 - **Pinsel für jeden Stil:** rund (weich/hart), Marker, Kalligrafie, Spraydose, Bleistift – mit Stiftdruck.
 - **Pixelstift** für Pixelgrafik: ganze Pixel, eckig oder rund, „Pixel-perfekt“ ohne Treppen-Ecken, **Spiegelmalen** (links/rechts, oben/unten, vierfach).
 - **Radierer** (weich, hart, pixelgenau), **Füllen** mit Toleranz, **Pipette** (auch Alt+Klick).
@@ -79,7 +80,7 @@ python tools/make-filetype-icons.py    # Dateisymbole + build/installer.nsh
 
 Selbsttest (malt unsichtbar mit echten Zeiger-Ereignissen, prüft Pixel, macht Bilder): `npx electron . --selftest <ordner>`. Unter Linux ohne Bildschirm: `xvfb-run -a npx electron . --selftest <ordner> --no-sandbox --use-gl=angle --use-angle=swiftshader`. Der Workflow „Test“ macht das bei jedem Push auf Windows, Linux und macOS und prüft unter Windows zusätzlich den Installer (`tools/installer-test.ps1`: Desktop-Symbol nur bei der Erst-Installation, nie bei Updates, weg beim Deinstallieren).
 
-Bilder für die Website (30 Stück: je Sprache Pixelgrafik, Malen, Pinsel-Stile, Formen, Text, Ebenen, Effekte, Zuschneiden, Exportieren, Einstellungen, hell, Acryl dunkel/hell, Ansehen):
+Bilder für die Website (30 Stück: je Sprache Pixelgrafik, Malen, Pinsel-Stile, Formen, Text, Ebenen, Effekte, Zuschneiden, Exportieren, Einstellungen, hell, Acryl dunkel/hell, GNOME dunkel/hell, Ansehen; unter Windows aufgenommen im Stil Windows 11 über den Workflow „Website-Bilder (Windows 11)“):
 
 ```bash
 npx electron . --siteshots shots

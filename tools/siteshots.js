@@ -34,7 +34,7 @@ module.exports = function siteshots(win, dir) {
       return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     };
     const capCss = `
-      .tb-caption { display: flex; align-items: center; justify-content: flex-end; overflow: hidden; }
+      :root[data-chrome="overlay"] .tb-caption { display: flex !important; align-items: center; justify-content: flex-end; overflow: hidden; }
       :root[data-look="fluent"] .tb-caption { min-width: 138px; }
       :root[data-look="fluent"] .tb-caption::before { content: "\\E921\\E922\\E8BB"; width: 138px; flex: none; text-indent: 18px; letter-spacing: 36px; white-space: nowrap; overflow: hidden; font: 10px/1 "Segoe Fluent Icons"; color: var(--text); }
       :root[data-look="adwaita"] .tb-caption { min-width: 108px; }
