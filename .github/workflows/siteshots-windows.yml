@@ -39,16 +39,19 @@ jobs:
       - name: Bilder committen
         shell: bash
         run: |
-          rm -rf website-updates/img-windows
-          mkdir -p website-updates/img-windows
-          python tools/webp.py "$RUNNER_TEMP/shots" website-updates/img-windows
-          ls website-updates/img-windows | head -100
+          mkdir -p "$RUNNER_TEMP/img"
+          python tools/webp.py "$RUNNER_TEMP/shots" "$RUNNER_TEMP/img"
+          ls "$RUNNER_TEMP/img" | head -150
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add website-updates/img-windows
-          git diff --cached --quiet || git commit -m "Website-Bilder (Windows 11) neu aufgenommen"
+          # immer auf den neuesten Stand des Branches setzen (er kann sich während der Aufnahme bewegt haben)
           for i in 1 2 3; do
-            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard FETCH_HEAD
+            rm -rf website-updates/img-windows && mkdir -p website-updates/img-windows
+            cp "$RUNNER_TEMP"/img/* website-updates/img-windows/
+            git add -A website-updates/img-windows
+            git diff --cached --quiet || git commit -q -m "Website-Bilder (Windows 11) neu aufgenommen"
+            git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep 5
           done
           exit 1
