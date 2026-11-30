@@ -24,6 +24,8 @@ contextBridge.exposeInMainWorld('api', {
   onClosing: (cb) => on('app:closing', cb),
   onSystemTheme: (cb) => on('app:system-theme', cb),
   closeNow: () => invoke('app:close-now'),
+  relaunch: () => invoke('app:relaunch'),
+  relaunchNow: () => invoke('app:relaunch-now'),
   updateReady: () => ipcRenderer.send('app:update-ready'),
   setTitle: (title) => invoke('app:set-title', title),
   toggleFullscreen: () => invoke('win:fullscreen'),

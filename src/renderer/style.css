@@ -321,3 +321,181 @@ kbd { font: 11px var(--ui-font); padding: 2px 6px; border: 1px solid var(--line)
 .defaults-note.warn { color: var(--danger); }
 .defaults-note.ok { color: var(--accent); }
 .defaults-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+/* ================================================================ Aussehen wie das System (1.3, wie Tuneline 1.6)
+   data-chrome="overlay": die Kopfzeile ist die Titelleiste, die Fensterknöpfe zeichnet das System darüber.
+   data-look="fluent": Windows 11 (wie Paint unter Windows 11). data-look="adwaita": GNOME (libadwaita, Kopfleiste mit Umschalter). */
+.tb-logo, .tb-caption { display: none; }
+:root[data-chrome="overlay"] { --wco-r: max(0px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw))); }
+:root[data-chrome="overlay"] #topbar { -webkit-app-region: drag; padding-right: 0; }
+#topbar button, #topbar input, #topbar select, #topbar .cats { -webkit-app-region: no-drag; }
+.overlay, .menu, #toasts, .fs-bar { -webkit-app-region: no-drag; }
+:root[data-chrome="overlay"] .tb-caption { display: block; width: var(--wco-r); flex: none; }
+:root[data-chrome="overlay"] .tb-logo { display: flex; align-items: center; padding: 0 4px 0 8px; flex: none; }
+:root[data-chrome="overlay"] .tb-logo svg { display: block; }
+:root[data-chrome="overlay"] body.fullscreen #topbar { display: none !important; }
+.fl { display: block; font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets"; font-style: normal; font-weight: 400; text-align: center; -webkit-font-smoothing: antialiased; }
+
+/* ---------------------------------------------------------------- Windows 11 */
+:root[data-look="fluent"] { --ui-font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; --disp-font: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --radius: 8px; --radius-sm: 4px; --side-w: 300px; }
+:root[data-look="fluent"] body { font: 14px/20px var(--ui-font); }
+:root[data-look="fluent"][data-mica="on"] body { background: transparent; }
+:root[data-look="fluent"] ::-webkit-scrollbar-thumb { background: var(--strong); border: 5px solid transparent; background-clip: content-box; border-radius: 6px; }
+:root[data-look="fluent"] ::-webkit-scrollbar-thumb:hover { border-width: 4px; }
+:root[data-look="fluent"] #topbar { height: 56px; gap: 6px; background: var(--head-bg); border-bottom: 0; }
+:root[data-look="fluent"] .menu-btn { height: 32px; padding: 0 10px; border-radius: 4px; background: transparent; font-weight: 400; }
+:root[data-look="fluent"] .menu-btn:hover, :root[data-look="fluent"] .menu-btn.open { background: var(--hover); }
+:root[data-look="fluent"] .cat-btn { min-width: 64px; margin: 6px 0; border-radius: 4px; color: var(--text); font-weight: 400; }
+:root[data-look="fluent"] .cat-btn:hover { background: var(--hover); }
+:root[data-look="fluent"] .cat-btn.on { background: var(--hover); color: var(--text); }
+:root[data-look="fluent"] .cat-btn.on .ico { color: var(--accent); }
+:root[data-look="fluent"] .cat-btn.on::after { left: 50%; right: auto; width: 16px; margin-left: -8px; height: 3px; bottom: 1px; border-radius: 2px; }
+:root[data-look="fluent"] .quick-btn { border-radius: 4px; color: var(--text); }
+:root[data-look="fluent"] .quick-btn:hover:not(:disabled) { background: var(--hover); }
+:root[data-look="fluent"] .tabrow { height: 40px; background: var(--head-bg); border-bottom: 0; }
+:root[data-look="fluent"] .tab { height: 34px; border-radius: 8px 8px 0 0; color: var(--text); font-size: 12px; }
+:root[data-look="fluent"] .tab.active { background: var(--canvas-bg); box-shadow: 0 0 0 1px var(--line); clip-path: inset(-1px -1px 0 -1px); }
+:root[data-look="fluent"] .tab.active::after { display: none; }
+:root[data-look="fluent"] .tab-close { width: 28px; height: 24px; border-radius: 4px; }
+:root[data-look="fluent"] .tab.dirty .tab-close::before { background: var(--text); }
+/* Bild und Seitenleiste als eigene Ebene mit runder Ecke oben links (wie in den Windows-Apps) */
+:root[data-look="fluent"] #workspace { background: var(--canvas-bg); border-top: 1px solid var(--line); }
+:root[data-look="fluent"] .side { background: transparent; border-left: 1px solid var(--line); }
+:root[data-look="fluent"] .side-cat { font: 600 20px/28px var(--disp-font); letter-spacing: 0; }
+:root[data-look="fluent"] .side-group { border-top-color: var(--line); }
+:root[data-look="fluent"] .side-title { color: var(--text); font: 600 14px/20px var(--ui-font); letter-spacing: 0; text-transform: none; }
+:root[data-look="fluent"] .tile { border: 1px solid var(--line); border-radius: 4px; background: var(--card); font-size: 12px; }
+:root[data-look="fluent"] .tile:hover { border-color: var(--line); background-image: linear-gradient(var(--hover), var(--hover)); }
+:root[data-look="fluent"] .tile.on { border-color: var(--accent); background: var(--hover); font-weight: 600; }
+:root[data-look="fluent"] .tile.on::after { display: none; }
+:root[data-look="fluent"] .opt-label { color: var(--text); font-size: 14px; }
+:root[data-look="fluent"] .icon-btn { width: 36px; height: 32px; border-radius: 4px; color: var(--text); }
+:root[data-look="fluent"] .icon-btn.small { width: 28px; height: 28px; }
+:root[data-look="fluent"] .icon-btn:hover:not(:disabled) { background: var(--hover); }
+:root[data-look="fluent"] .icon-btn.on { background: var(--hover); color: var(--accent); }
+:root[data-look="fluent"] .input, :root[data-look="fluent"] .zoom-btn, :root[data-look="fluent"] .color-target { border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); border-bottom-color: var(--strong); }
+:root[data-look="fluent"] .input:focus { background: var(--popup); border-color: var(--line); border-bottom-color: var(--accent); box-shadow: inset 0 -1px 0 var(--accent); }
+:root[data-look="fluent"] .color-target.on { border-color: var(--accent); box-shadow: none; }
+:root[data-look="fluent"] .seg { padding: 2px; border-radius: 4px; background: var(--panel2); border-color: var(--line); }
+:root[data-look="fluent"] .seg button { position: relative; border-radius: 4px; color: var(--text); }
+:root[data-look="fluent"] .seg button.on { background: var(--hover); box-shadow: none; }
+:root[data-look="fluent"] .seg button.on::after { content: ""; position: absolute; left: 50%; bottom: 1px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--accent); }
+:root[data-look="fluent"] .shape-btn { border-radius: 4px; background: var(--card); }
+:root[data-look="fluent"] .shape-btn.on { background: var(--hover); }
+:root[data-look="fluent"] .layer { border-radius: 4px; }
+:root[data-look="fluent"] .layer.active { position: relative; background: var(--hover); border-color: transparent; }
+:root[data-look="fluent"] .layer.active::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--accent); }
+:root[data-look="fluent"] #statusbar { height: 32px; background: var(--bar-bg); color: var(--text); }
+:root[data-look="fluent"] .st { border-radius: 4px; }
+:root[data-look="fluent"] .welcome-title { font: 600 28px/36px var(--disp-font); letter-spacing: 0; }
+:root[data-look="fluent"] .welcome-logo { filter: none; }
+:root[data-look="fluent"] .welcome-head { color: var(--text); font-size: 14px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+:root[data-look="fluent"] .preset { border-radius: 4px; background: var(--card); }
+:root[data-look="fluent"] .preset:hover { border-color: var(--line); background-image: linear-gradient(var(--hover), var(--hover)); }
+:root[data-look="fluent"] .preset-box { border-width: 1px; border-radius: 2px; }
+:root[data-look="fluent"] .recent-item { border-radius: 4px; }
+:root[data-look="fluent"] .btn, :root[data-look="fluent"] .mode-btn { height: 32px; padding: 0 12px; border-radius: 4px; background: var(--panel2); border: 1px solid var(--line); font-weight: 400; box-shadow: 0 1px 0 var(--line); }
+:root[data-look="fluent"] .btn.small { height: 28px; }
+:root[data-look="fluent"] .btn:hover:not(:disabled), :root[data-look="fluent"] .mode-btn:hover { border-color: var(--line); background-image: linear-gradient(var(--hover), var(--hover)); }
+:root[data-look="fluent"] .btn.primary, :root[data-look="fluent"] .mode-btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-text); font-weight: 400; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .16); }
+:root[data-look="fluent"] .btn.primary:hover:not(:disabled) { filter: none; background-image: none; opacity: .9; }
+:root[data-look="fluent"] .chip { border-radius: 4px; }
+:root[data-look="fluent"] .menu { padding: 4px; border-radius: 8px; background: var(--popup); font-size: 14px; }
+:root[data-look="fluent"] .menu-item { padding: 6px 12px 6px 8px; border-radius: 4px; }
+:root[data-look="fluent"] .menu-item.hot { background: var(--hover); color: var(--text); }
+:root[data-look="fluent"] .menu-item.hot .menu-key { color: var(--muted); opacity: 1; }
+:root[data-look="fluent"] .menu-header { font-size: 12px; text-transform: none; letter-spacing: 0; }
+:root[data-look="fluent"] .overlay { background: rgba(0, 0, 0, .3); }
+:root[data-look="fluent"] .overlay:has(.effect-dialog) { background: transparent; }
+:root[data-look="fluent"] .dialog { border-radius: 8px; overflow: hidden; background: var(--popup); }
+:root[data-look="fluent"] .dialog-title { padding: 24px 24px 8px; font: 600 20px/28px var(--disp-font); }
+:root[data-look="fluent"] .dialog-body { padding: 4px 24px 18px; }
+:root[data-look="fluent"] .dialog-buttons { padding: 24px; background: var(--bg); border-top: 1px solid var(--line); }
+:root[data-look="fluent"] .dialog-buttons .btn { min-width: 120px; }
+:root[data-look="fluent"] .set-title { font: 600 14px/20px var(--ui-font); }
+:root[data-look="fluent"] .toast { border-radius: 8px; background: var(--popup); }
+:root[data-look="fluent"] .defaults-list { border-radius: 8px; background: var(--card); }
+
+/* ---------------------------------------------------------------- GNOME (libadwaita) */
+:root[data-look="adwaita"] { --ui-font: "Adwaita Sans", "Cantarell", "Inter", "Noto Sans", "Ubuntu", system-ui, sans-serif; --sel: color-mix(in srgb, var(--text) 10%, transparent); --btn: color-mix(in srgb, var(--text) 9%, transparent);
+  --radius: 12px; --radius-sm: 6px; --side-w: 300px; --ring: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+:root[data-look="adwaita"] body { font: 14.5px/1.4 var(--ui-font); }
+:root[data-look="adwaita"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+:root[data-look="adwaita"] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text) 30%, transparent); border: 3px solid transparent; background-clip: content-box; border-radius: 6px; }
+/* Kopfleiste: Menü links, Umschalter in der Mitte (wie AdwViewSwitcher), Schnellknöpfe rechts */
+:root[data-look="adwaita"] #topbar { height: 56px; gap: 6px; padding-left: 6px; background: var(--head-bg); }
+:root[data-look="adwaita"] .tb-logo { display: none; }
+:root[data-look="adwaita"] .menu-btn { height: 34px; padding: 0 12px; border-radius: 6px; background: var(--btn); font-weight: 700; }
+:root[data-look="adwaita"] .menu-btn:hover, :root[data-look="adwaita"] .menu-btn.open { background: color-mix(in srgb, var(--text) 14%, transparent); }
+:root[data-look="adwaita"] .cats { gap: 4px; align-items: center; }
+:root[data-look="adwaita"] .cat-btn { height: 46px; min-width: 70px; border-radius: 6px; color: var(--text); font-weight: 700; }
+:root[data-look="adwaita"] .cat-btn:hover { background: var(--hover); }
+:root[data-look="adwaita"] .cat-btn.on { background: var(--sel); color: var(--text); }
+:root[data-look="adwaita"] .cat-btn.on::after { display: none; }
+:root[data-look="adwaita"] .quick-btn { border-radius: 6px; color: var(--text); }
+:root[data-look="adwaita"] .quick-btn:hover:not(:disabled) { background: var(--hover); }
+:root[data-look="adwaita"] .tabrow { height: 42px; align-items: center; padding: 0 6px; background: var(--head-bg); }
+:root[data-look="adwaita"] .tabs { align-items: center; gap: 4px; padding-top: 0; }
+:root[data-look="adwaita"] .tab { height: 34px; min-width: 140px; border-radius: 6px; color: var(--text); justify-content: center; }
+:root[data-look="adwaita"] .tab:hover { background: var(--hover); }
+:root[data-look="adwaita"] .tab.active { background: var(--sel); }
+:root[data-look="adwaita"] .tab.active::after { display: none; }
+:root[data-look="adwaita"] .tab-close { border-radius: 50%; }
+:root[data-look="adwaita"] .tab.dirty .tab-close::before { background: var(--text); }
+:root[data-look="adwaita"] #new-tab { margin-bottom: 0; }
+:root[data-look="adwaita"] .side { background: var(--side-bg); }
+:root[data-look="adwaita"] .side-cat { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+:root[data-look="adwaita"] .side-group { border-top: 0; }
+:root[data-look="adwaita"] .side-title { color: var(--text); font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+:root[data-look="adwaita"] .tile { border: 0; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .1); }
+:root[data-look="adwaita"] .tile:hover { background-image: linear-gradient(var(--hover), var(--hover)); }
+:root[data-look="adwaita"] .tile.on { background: var(--accent); color: var(--accent-text); box-shadow: none; }
+:root[data-look="adwaita"] .tile.on .ico { color: var(--accent-text); }
+:root[data-look="adwaita"] .tile.on::after { display: none; }
+:root[data-look="adwaita"] .opt-label { color: var(--text); font-size: 13px; }
+:root[data-look="adwaita"] .icon-btn { width: 34px; height: 34px; border-radius: 6px; color: var(--text); }
+:root[data-look="adwaita"] .icon-btn.small { width: 28px; height: 28px; }
+:root[data-look="adwaita"] .icon-btn:hover:not(:disabled) { background: var(--hover); }
+:root[data-look="adwaita"] .icon-btn.on { background: var(--sel); color: var(--text); }
+:root[data-look="adwaita"] .input, :root[data-look="adwaita"] .zoom-btn, :root[data-look="adwaita"] .color-target { border: 0; border-radius: 6px; background: var(--btn); }
+:root[data-look="adwaita"] .input:focus { box-shadow: var(--ring); }
+:root[data-look="adwaita"] .color-target.on { box-shadow: var(--ring); }
+:root[data-look="adwaita"] .seg { padding: 0; gap: 0; border: 0; border-radius: 6px; background: var(--btn); overflow: hidden; }
+:root[data-look="adwaita"] .seg button { border-radius: 0; color: var(--text); font-weight: 700; }
+:root[data-look="adwaita"] .seg button.on { background: color-mix(in srgb, var(--text) 16%, transparent); box-shadow: none; }
+:root[data-look="adwaita"] .shape-btn { border: 0; border-radius: 6px; background: var(--btn); }
+:root[data-look="adwaita"] .shape-btn.on { background: var(--accent); color: var(--accent-text); }
+:root[data-look="adwaita"] .layer-list { gap: 0; background: var(--card); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .1); overflow: hidden auto; }
+:root[data-look="adwaita"] .layer { border: 0; border-radius: 0; padding: 6px 8px; box-shadow: inset 0 -1px 0 var(--line); }
+:root[data-look="adwaita"] .layer.active { background: var(--sel); }
+:root[data-look="adwaita"] #statusbar { height: 32px; background: var(--bar-bg); }
+:root[data-look="adwaita"] .st { border-radius: 6px; }
+:root[data-look="adwaita"] .welcome-title { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
+:root[data-look="adwaita"] .welcome-logo { filter: none; }
+:root[data-look="adwaita"] .welcome-head { color: var(--text); font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+:root[data-look="adwaita"] .preset { border: 0; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .1); }
+:root[data-look="adwaita"] .preset:hover { background-image: linear-gradient(var(--hover), var(--hover)); }
+:root[data-look="adwaita"] .btn, :root[data-look="adwaita"] .mode-btn { height: 34px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--btn); font-weight: 700; }
+:root[data-look="adwaita"] .btn.small { height: 28px; padding: 0 12px; }
+:root[data-look="adwaita"] .btn:hover:not(:disabled), :root[data-look="adwaita"] .mode-btn:hover { background: color-mix(in srgb, var(--text) 14%, transparent); }
+:root[data-look="adwaita"] .btn.primary, :root[data-look="adwaita"] .mode-btn.primary { background: var(--accent); color: var(--accent-text); box-shadow: none; }
+:root[data-look="adwaita"] .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+:root[data-look="adwaita"] .btn:focus-visible, :root[data-look="adwaita"] .icon-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+:root[data-look="adwaita"] .welcome-actions .btn { height: 38px; padding: 0 22px; border-radius: 999px; }
+:root[data-look="adwaita"] .chip { border: 0; border-radius: 6px; background: var(--btn); }
+:root[data-look="adwaita"] .menu { padding: 6px; border: 0; border-radius: 12px; box-shadow: var(--shadow); background: var(--popup); font-size: 14.5px; }
+:root[data-look="adwaita"] .menu-item { padding: 7px 12px 7px 8px; border-radius: 6px; }
+:root[data-look="adwaita"] .menu-item.hot { background: var(--hover); color: var(--text); }
+:root[data-look="adwaita"] .menu-item.hot .menu-key { color: var(--muted); opacity: 1; }
+:root[data-look="adwaita"] .menu-header { font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+:root[data-look="adwaita"] .overlay { background: rgba(0, 0, 0, .35); }
+:root[data-look="adwaita"] .overlay:has(.effect-dialog) { background: transparent; }
+:root[data-look="adwaita"] .dialog { border: 0; border-radius: 14px; background: var(--popup); }
+:root[data-look="adwaita"] .dialog-title { padding: 22px 24px 6px; text-align: center; font-size: 18px; font-weight: 800; }
+:root[data-look="adwaita"] .dialog-buttons { padding: 14px 24px 24px; }
+:root[data-look="adwaita"] .dialog-buttons .btn { flex: 1 1 0; height: 38px; border-radius: 999px; }
+:root[data-look="adwaita"] .dialog-buttons .btn.left { margin-right: 0; }
+:root[data-look="adwaita"] .set-title { font-size: 14.5px; font-weight: 700; }
+:root[data-look="adwaita"] .toast { border: 0; border-radius: 999px; padding: 10px 20px; background: var(--popup); }
+:root[data-look="adwaita"] .defaults-list { border: 0; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .1); }

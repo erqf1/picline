@@ -1,5 +1,5 @@
 // Dialoge: Neues Bild, Bildgröße, Leinwandgröße, Effekte (mit Live-Vorschau), Einstellungen, Tastenkürzel, Über.
-import { h, dialog, keyLabel } from './ui.js';
+import { h, dialog, confirm, keyLabel } from './ui.js';
 import { icon, logoSvg } from './icons.js';
 import { EFFECTS } from './adjust.js';
 import { makeCanvas, cloneCanvas, clampRect, selectionPath } from './doc.js';
@@ -284,9 +284,16 @@ export async function settingsDialog(app) {
       set('mode', v);
       app.applyLook();
     })),
-    rowS(t('look'), sel([['standard', t('lookStandard')], ['acryl', t('lookAcryl')]], s.look || 'standard', (v) => {
+    rowS(t('look'), sel(app.info.platform === 'web' ? [['standard', t('lookStandard')], ['acryl', t('lookAcryl')]] : [['auto', t('lookAuto')], ['fluent', t('lookFluent')], ['adwaita', t('lookAdwaita')], ['standard', t('lookStandard')], ['acryl', t('lookAcryl')]], app.info.platform === 'web' && s.look !== 'acryl' ? 'standard' : s.look || 'auto', (v) => {
+      const before = app.skinChrome();
       set('look', v);
       app.applyLook();
+      // Farben, Schrift und Symbole wechseln sofort; der Fensterrahmen nach einem Neustart (auf Wunsch gleich)
+      if (app.skinChrome() !== before && app.skinChrome() !== !!(app.info.chrome && app.info.chrome.overlay)) {
+        confirm(t('look'), t('lookRestart'), [{ label: t('later'), value: 'cancel' }, { label: t('restartNow'), value: 'ok', primary: true }]).then((r) => {
+          if (r === 'ok') window.api.relaunch();
+        });
+      }
     })),
     rowS(t('accent'), accents),
     h('div', { class: 'set-title', text: t('setWork') }),
