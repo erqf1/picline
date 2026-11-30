@@ -33,6 +33,21 @@ module.exports = function selftest(win, dir) {
     try {
       win.setSize(1400, 900);
       await new Promise((r) => setTimeout(r, 900));
+      // Nach einem Neustart mit Stil "Klassisch": altes Aussehen samt normalem Fensterrahmen (PICLINE_LOOK=standard)
+      if (process.env.PICLINE_TEST === 'classic' || process.env.PICLINE_TEST === 'migrate') {
+        if (process.env.PICLINE_TEST === 'classic') {
+          check('Klassisch nach Neustart: normaler Fensterrahmen ohne eigene Titelleiste', await js(`window.__picline.app.info.chrome.overlay === false && document.documentElement.dataset.chrome === 'native' && getComputedStyle(document.querySelector('.tb-caption')).display === 'none'`));
+          check('Klassisch nach Neustart: altes Aussehen', await js(`document.documentElement.dataset.look === 'standard' && getComputedStyle(document.documentElement).getPropertyValue('--radius').trim() === '10px' && !document.querySelector('.fl')`));
+          await shot('13-klassisch-nach-neustart');
+        } else {
+          const st = await js(`[window.__picline.app.settings.look, window.__picline.app.settings.accent]`);
+          check('Umstellung: altes Standard-Aussehen wird einmalig Automatisch, Rest bleibt', st[0] === 'auto' && st[1] === '#ec4899', JSON.stringify(st));
+        }
+        const failed = results.filter((r) => !r.startsWith('ok')).length;
+        fs.writeFileSync(path.join(dir, 'result.txt'), `${results.join('\n')}\n\n${failed} fehlgeschlagen`);
+        require('electron').app.exit(failed ? 1 : 0);
+        return;
+      }
       await shot('01-start');
       // Hilfen im Fenster: Zeiger-Ereignisse in Bild-Koordinaten
       await js(`
@@ -179,6 +194,35 @@ module.exports = function selftest(win, dir) {
       await js(`T.P.app.settings.mode = 'light'; T.P.app.applyLook(); 1`);
       await shot('06-hell');
       await js(`T.P.app.settings.mode = 'dark'; T.P.app.applyLook(); 1`);
+      // ---------------------------------------------------------- Aussehen wie das System (1.3)
+      const set = (patch) => js(`Object.assign(T.P.app.settings, ${JSON.stringify(patch)}); T.P.app.applyLook(); 1`);
+      const plat = process.platform;
+      const wantSkin = { win32: 'fluent', linux: 'adwaita' }[plat] || 'standard';
+      await set({ look: 'auto', accent: '#8b5cf6' });
+      check('Aussehen Automatisch: Windows 11 unter Windows, GNOME unter Linux', await js(`T.P.skin() === '${wantSkin}' && document.documentElement.dataset.look === '${wantSkin}'`));
+      check('Eigene Titelleiste mit Platz für die Fensterknöpfe', plat === 'darwin' || await js(`document.documentElement.dataset.chrome === 'overlay' && getComputedStyle(document.querySelector('#topbar')).webkitAppRegion === 'drag' && getComputedStyle(document.querySelector('#menu-btn')).webkitAppRegion === 'no-drag' && getComputedStyle(document.querySelector('.tb-caption')).display === 'block'`));
+      await set({ look: 'fluent', mode: 'light' });
+      check('Windows 11: Segoe UI Variable, Knöpfe Radius 4, Auswahl mit Strich', await js(`/Segoe UI Variable/.test(getComputedStyle(document.body).fontFamily) && getComputedStyle(document.querySelector('.quick-btn')).borderTopLeftRadius === '4px' && getComputedStyle(document.querySelector('.cat-btn.on'), '::after').width === '16px'`));
+      check('Windows 11: Akzent im Hellen lesbar abgedunkelt', (await js(`getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()`)) !== '#8b5cf6');
+      if (plat === 'win32') check('Windows 11: Symbole aus Segoe Fluent Icons', await js(`!!document.querySelector('#cats .fl') && document.fonts.check('16px "Segoe Fluent Icons"')`));
+      else check('Windows-Symbole nur unter Windows', await js(`!document.querySelector('.fl')`));
+      await shot('10-windows11-hell');
+      await set({ look: 'adwaita', mode: 'dark' });
+      check('GNOME: Umschalter in der Kopfleiste, Werkzeuge als Karten, eigene Symbole', await js(`document.documentElement.dataset.look === 'adwaita' && !document.querySelector('.fl') && getComputedStyle(document.querySelector('.cat-btn.on')).borderTopLeftRadius === '6px' && getComputedStyle(document.querySelector('.tile')).borderTopLeftRadius === '12px'`));
+      await shot('11-gnome');
+      // jederzeit zurück zum alten Design (Klassisch), mit Angebot zum Neustart für den Fensterrahmen
+      await js('T.P.settingsDialog(); 1');
+      await new Promise((r) => setTimeout(r, 400));
+      await js(`(() => { const sel = [...document.querySelectorAll('.dialog select')].find((x) => [...x.options].some((o) => o.value === 'adwaita')); sel.value = 'standard'; sel.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+      await new Promise((r) => setTimeout(r, 400));
+      check('Zurück zum alten Design: Stil Klassisch wirkt sofort', await js(`T.P.app.settings.look === 'standard' && document.documentElement.dataset.look === 'standard' && !document.querySelector('.fl') && getComputedStyle(document.documentElement).getPropertyValue('--radius').trim() === '10px'`));
+      check('Zurück zum alten Design: Neustart für den Fensterrahmen wird angeboten', plat === 'darwin' || await js(`(() => { const d = [...document.querySelectorAll('.overlay')].pop(); const p = d && d.querySelector('.btn.primary'); return !!p && p.textContent === T.P.app.t('restartNow') && /Picline/.test(d.textContent); })()`));
+      check('Neustart ist im Test abgeschaltet', (await js('window.api.relaunch()')) === false);
+      await shot('12-klassisch-neustart');
+      for (let i = 0; i < 3; i++) await js(`(() => { const d = [...document.querySelectorAll('.overlay')].pop(); if (d) d.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); return 1; })()`);
+      await new Promise((r) => setTimeout(r, 300));
+      check('Dialoge geschlossen', await js(`!document.querySelector('.overlay')`));
+      await set({ look: 'auto' });
       // Als Standard-App festlegen: nur lesen und anzeigen, nichts umstellen
       const st = await js('window.api.defaults.state()');
       check('Standard-Apps: Stand für 8 Gruppen', st && st.groups.length === 8, JSON.stringify(st.groups.map((g) => `${g.id}=${g.mine ? 'Picline' : g.current}`)));

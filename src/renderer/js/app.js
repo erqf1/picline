@@ -2,7 +2,7 @@
 // Seitenpanel und Dialoge zusammenhält.
 import { t as tr, LANGS } from '../../shared/i18n.js';
 import { h, $, showMenu, closeMenus, menuOpen, dialog, dialogOpen, confirm, toast, keyLabel } from './ui.js';
-import { icon, logoSvg } from './icons.js';
+import { icon, logoSvg, useGlyphs } from './icons.js';
 import { View, ZOOMS } from './view.js';
 import { Tools, TOOLS, TOOL_KEYS, DEFAULT_OPTS } from './tools.js';
 import { Doc, Layer, makeCanvas, cloneCanvas, clampRect, selectionPath } from './doc.js';
@@ -13,7 +13,7 @@ import DSTR from '../../shared/default-strings.js';
 import { parseHex, toHex } from './color.js';
 import { Side, CATS, catLabel } from './panels.js';
 import * as D from './dialogs.js';
-import { applyTheme } from './theme.js';
+import { applyTheme, skinOf } from './theme.js';
 
 const api = window.api;
 const WEB = !!api.web;
@@ -22,7 +22,7 @@ const MAC = () => INFO.platform === 'darwin';
 
 // ---------------------------------------------------------------- Zustand
 const DEFAULTS = {
-  language: null, mode: 'system', look: 'standard', accent: '#8b5cf6', wheel: 'zoom', checker: 'none', gridMin: 8, gridEvery: 0, tile: false, jpgQuality: 92,
+  language: null, mode: 'system', look: 'auto', accent: '#8b5cf6', wheel: 'zoom', checker: 'none', gridMin: 8, gridEvery: 0, tile: false, jpgQuality: 92,
   fileIcons: 'auto', recent: [], palette: 'basic', recentColors: [], newW: 1280, newH: 720, newBg: 'white', smoothDown: true, panels: {},
 };
 export const app = {
@@ -58,9 +58,11 @@ app.saveSettings = saveSettings;
 function buildShell() {
   $('#app').innerHTML = `
   <header id="topbar">
+    <span class="tb-logo">${logoSvg(16)}</span>
     <button id="menu-btn" class="menu-btn menu-anchor"></button>
     <nav id="cats" class="cats"></nav>
     <div class="quick" id="quick"></div>
+    <div class="tb-caption"></div>
   </header>
   <div class="tabrow"><div id="tabs" class="tabs"></div><button id="new-tab" class="icon-btn small"></button></div>
   <main id="workspace">
@@ -1299,6 +1301,7 @@ async function onClosing(info) {
   }
   saveNow();
   if (info?.update) api.updateReady();
+  else if (info?.relaunch) api.relaunchNow();
   else api.closeNow();
 }
 function saveNow() {
@@ -1307,13 +1310,33 @@ function saveNow() {
 }
 
 // ---------------------------------------------------------------- Start
+// Stil: 'fluent' (Windows 11) | 'adwaita' (GNOME) | 'standard' (altes Aussehen) | 'acryl'
+const skin = () => skinOf(app.settings.look, app.info.platform);
+/** braucht dieser Stil eine eigene Titelleiste? (Windows 11 / GNOME, nicht unter macOS und im Browser) */
+app.skinChrome = () => ['fluent', 'adwaita'].includes(skin()) && app.info.platform !== 'darwin' && !WEB;
+let glyphsOn = false;
 function applyLook() {
   const dark = app.settings.mode === 'dark' || (app.settings.mode === 'system' && systemDark);
-  const acryl = app.settings.look === 'acryl';
-  const vars = applyTheme(app.settings.accent, dark, app.settings.look);
+  const sk = skin();
+  const acryl = sk === 'acryl';
+  const vars = applyTheme(app.settings.accent, dark, sk);
+  const root = document.documentElement;
+  root.dataset.platform = app.info.platform;
+  // eigene Titelleiste, die Fensterknöpfe zeichnet das System darüber (Windows 11 / GNOME)
+  root.dataset.chrome = app.info.chrome && app.info.chrome.overlay ? 'overlay' : 'native';
+  root.dataset.mica = app.info.chrome && app.info.chrome.mica && sk === 'fluent' ? 'on' : 'off';
+  // Windows-Symbole gibt es nur unter Windows
+  const g = sk === 'fluent' && app.info.platform === 'win32';
+  if (g !== glyphsOn) {
+    glyphsOn = g;
+    useGlyphs(g);
+    if (app.side) app.rebuild();
+  }
   // Raster liegt auf dem Bild, nicht auf der Oberfläche: ein Grau, das auf hell und dunkel sichtbar ist
   // Acryl: Leinwand bleibt um das Bild herum durchsichtig, der Rauch kommt von der Oberfläche
-  app.view?.setColors({ bg: app.fullscreen ? '#000000' : acryl ? 'transparent' : vars.canvasBg, grid: 'rgba(118,118,128,0.42)' });
+  // Windows 11: grauer Grund um das Bild wie in Paint (die Inhaltsebene selbst ist fast weiß/fast schwarz)
+  const stageBg = sk === 'fluent' ? (dark ? '#1c1c1c' : '#e8e8e8') : vars.canvasBg;
+  app.view?.setColors({ bg: app.fullscreen ? '#000000' : acryl ? 'transparent' : stageBg, grid: 'rgba(118,118,128,0.42)' });
 }
 app.applyLook = applyLook;
 let systemDark = true;
@@ -1383,6 +1406,6 @@ async function start() {
   const initial = await api.initialFiles();
   if (initial?.length) await openPaths(initial);
   renderWelcome();
-  if (INFO.selfTest) window.__picline = { applyFullscreen, defaultAppsDialog, app, newDoc, save, cropTo, resizeImageTo, resizeCanvasTo, openBytes, placeCanvas, encode };
+  if (INFO.selfTest) window.__picline = { skin, applyLook, settingsDialog: () => D.settingsDialog(app), applyFullscreen, defaultAppsDialog, app, newDoc, save, cropTo, resizeImageTo, resizeCanvasTo, openBytes, placeCanvas, encode };
 }
 start();

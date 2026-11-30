@@ -20,11 +20,27 @@ module.exports = function siteshots(win, dir) {
     fs.writeFileSync(path.join(dir, `${name}.png`), img.toPNG());
     made.push(name);
   };
+  // Stil der Bilder: Automatisch (Windows 11 unter Windows, GNOME unter Linux) oder fest per PICLINE_LOOK
+  const LOOK = process.env.PICLINE_LOOK || 'auto';
   const esc = () => js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); 1`);
 
   wc.once('did-finish-load', async () => {
    try {
     win.setContentSize(1440, 900);
+    // Fensterknöpfe einzeichnen (die echten zeichnet das System, ein Bildschirmfoto der Seite enthält sie nicht)
+    const gnomeBtns = (fg, bg) => {
+      const c = (x, d) => `<circle cx="${x}" cy="12" r="12" fill="${bg}"/><path d="${d}" stroke="${fg}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="24">${c(12, 'M8 15.5h8')}${c(48, 'M44 8.5h8v7h-8z')}${c(84, 'M80.5 8.5l7 7M87.5 8.5l-7 7')}</svg>`;
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    };
+    const capCss = `
+      :root[data-chrome="overlay"] .tb-caption { display: flex !important; align-items: center; justify-content: flex-end; overflow: hidden; }
+      :root[data-look="fluent"] .tb-caption { min-width: 138px; }
+      :root[data-look="fluent"] .tb-caption::before { content: "\\E921\\E922\\E8BB"; width: 138px; flex: none; text-indent: 18px; letter-spacing: 36px; white-space: nowrap; overflow: hidden; font: 10px/1 "Segoe Fluent Icons"; color: var(--text); }
+      :root[data-look="adwaita"] .tb-caption { min-width: 108px; }
+      :root[data-look="adwaita"] .tb-caption::before { content: ""; width: 96px; height: 24px; margin-right: 12px; flex: none; background: ${gnomeBtns('#ffffff', 'rgba(255,255,255,0.1)')}; }
+      :root[data-look="adwaita"][data-mode="light"] .tb-caption::before, :root[data-look="adwaita"][data-theme="light"] .tb-caption::before { background: ${gnomeBtns('#2e3436', 'rgba(0,0,6,0.08)')}; }`;
+    await wc.insertCSS(capCss);
     await wait(800);
     // Hilfen im Fenster: Zeiger-Ereignisse in Bild-Koordinaten, Menüpunkte nach Text
     await js(`
@@ -46,7 +62,7 @@ module.exports = function siteshots(win, dir) {
         color(which, hex) { const n = parseInt(hex.slice(1), 16); this.app.setColor(which, { r: n >> 16, g: (n >> 8) & 255, b: n & 255, a: 255 }, { remember: false }); },
         menuItem(label) { return [...document.querySelectorAll('.menu .menu-item')].find((r) => r.querySelector('.menu-label')?.textContent === label); },
         clearDocs() { const app = this.app; while (app.docs.length) { app.docs[0].markSaved(); app.docs.splice(0, 1); } app.doc = null; },
-        look(mode, look = 'standard') { Object.assign(this.app.settings, { mode, look }); this.app.applyLook(); },
+        look(mode, look = '${LOOK}') { Object.assign(this.app.settings, { mode, look }); this.app.applyLook(); },
       };
       1`);
 
@@ -56,7 +72,7 @@ module.exports = function siteshots(win, dir) {
       await js(`(async () => {
         const P = window.__picline, app = P.app;
         S.clearDocs();
-        Object.assign(app.settings, { language: '${lang}', mode: 'dark', look: 'standard', accent: '#8b5cf6', gridEvery: 0, tile: false, recentColors: ['#5D3A1A', '#8B5A2B', '#C8C8C8', '#FFFFFF', '#3AB3DA', '#169C9C'] });
+        Object.assign(app.settings, { language: '${lang}', mode: 'dark', look: '${LOOK}', accent: '#8b5cf6', gridEvery: 0, tile: false, recentColors: ['#5D3A1A', '#8B5A2B', '#C8C8C8', '#FFFFFF', '#3AB3DA', '#169C9C'] });
         app.applyLook(); app.rebuild(); app.setView({ grid: true });
         // 1) Schwert 16x16 als Pixelgrafik
         const d = P.newDoc(16, 16, 'transparent', '${L('sword', 'schwert')}.png');
@@ -273,6 +289,12 @@ module.exports = function siteshots(win, dir) {
       await shot(`acryl-dark-${lang}`);
       await js(`S.look('light', 'acryl'); S.app.rebuild(); 1`);
       await shot(`acryl-light-${lang}`);
+      await js(`S.look('dark'); S.app.rebuild(); 1`);
+      // GNOME (libadwaita) zum Vergleich, dunkel und hell
+      await js(`S.look('dark', 'adwaita'); S.app.side.setCat('brushes'); S.app.rebuild(); 1`);
+      await shot(`linux-${lang}`);
+      await js(`S.look('light', 'adwaita'); S.app.side.setCat('layers'); S.app.rebuild(); 1`);
+      await shot(`linux-light-${lang}`);
       await js(`S.look('dark'); S.app.rebuild(); 1`);
 
       // 15) Geöffnetes Bild im Ansehen-Modus
