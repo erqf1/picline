@@ -89,7 +89,7 @@ const P = {
 
 // Windows 11: die Symbole von Windows selbst (Schrift Segoe Fluent Icons, gehört zu Windows und wird nicht mitgeliefert)
 const GLYPH = {
-  select: 'E8B3', move: 'E7C2', brush: 'EE56', eraser: 'E75C', picker: 'EF3C', text: 'E8D2', crop: 'E7A8', hand: 'E7C9',
+  move: 'E7C2', brush: 'EE56', eraser: 'E75C', picker: 'EF3C', crop: 'E7A8', hand: 'E7C9',
   zoom: 'E8A3', zoomOut: 'E71F', undo: 'E7A7', redo: 'E7A6', plus: 'E710', minus: 'E738',
 };
 let glyphs = false;

@@ -350,7 +350,9 @@ kbd { font: 11px var(--ui-font); padding: 2px 6px; border: 1px solid var(--line)
 :root[data-look="fluent"] .cat-btn:hover { background: var(--hover); }
 :root[data-look="fluent"] .cat-btn.on { background: var(--hover); color: var(--text); }
 :root[data-look="fluent"] .cat-btn.on .ico { color: var(--accent); }
-:root[data-look="fluent"] .cat-btn.on::after { left: 50%; right: auto; width: 16px; margin-left: -8px; height: 3px; bottom: 1px; border-radius: 2px; }
+:root[data-look="fluent"] .cat-btn.on::after { display: none; }
+/* eigene Symbole so dünn wie die Symbole von Windows, damit beide nebeneinander gleich wirken */
+:root[data-look="fluent"] svg.ico { stroke-width: 1.4; }
 :root[data-look="fluent"] .quick-btn { border-radius: 4px; color: var(--text); }
 :root[data-look="fluent"] .quick-btn:hover:not(:disabled) { background: var(--hover); }
 :root[data-look="fluent"] .tabrow { height: 40px; background: var(--head-bg); border-bottom: 0; }
