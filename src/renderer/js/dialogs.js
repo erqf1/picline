@@ -306,6 +306,7 @@ export async function settingsDialog(app) {
     rowS(t('smoothDown'), sel([['1', t('on')], ['0', t('off')]], s.smoothDown ? '1' : '0', (v) => app.setView({ smoothDown: v === '1' })), t('smoothDownHint')),
     h('div', { class: 'set-title', text: t('setFiles') }),
     rowS(t('jpgQuality'), sel([100, 95, 92, 90, 85, 80, 70, 60].map((q) => [q, `${q} %`]), s.jpgQuality, (v) => set('jpgQuality', Number(v))), t('jpgQualityHint')),
+    rowS(t('setAutostart'), sel([['1', t('on')], ['0', t('off')]], s.autostart ? '1' : '0', (v) => set('autostart', v === '1')), t('setAutostartHint')),
     app.info?.fileIcons ? rowS(t('fileIcons'), sel([['auto', t('fileIconsAuto')], ['light', t('modeLight')], ['dark', t('modeDark')]], s.fileIcons, (v) => set('fileIcons', v)), t('fileIconsHint')) : null,
   );
   await dialog({ title: t('settings'), body, wide: true, buttons: [{ label: t('close'), value: 'ok', primary: true }] });

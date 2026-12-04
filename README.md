@@ -40,6 +40,7 @@ codesign --force --deep --sign - Picline.app   # nötig auf Apple Silicon
 - **Pixelstift** für Pixelgrafik: ganze Pixel, eckig oder rund, „Pixel-perfekt“ ohne Treppen-Ecken, **Spiegelmalen** (links/rechts, oben/unten, vierfach).
 - **Radierer** (weich, hart, pixelgenau), **Füllen** mit Toleranz, **Pipette** (auch Alt+Klick).
 - **Formen:** Linie, Pfeil, Rechteck, abgerundet, Ellipse, Dreieck, Stern, Sechseck, Herz, Sprechblase – danach noch verschieb-, skalier- und drehbar, auch pixelgenau.
+- **Mit dem System starten** (1.4, Einstellung, standardmäßig aus): startet beim Anmelden unsichtbar (`--hidden`) mit Symbol im Infobereich; Bilder gehen per Doppelklick sofort auf, Schließen versteckt nur. Windows/macOS über die Anmeldeelemente, Linux über `~/.config/autostart` (`src/autostart.js`).
 - **Text** in jeder Schrift, fett/kursiv/unterstrichen, mit Hintergrund, auch ohne Kantenglättung.
 - **Ebenen** mit Deckkraft, 16 Mischmodi, Sperren, Sortieren per Ziehen, Zusammenführen.
 - **Auswahl** (Rechteck/Ellipse), Inhalt verschieben/skalieren/drehen, Screenshots einfügen, **Zuschneiden** mit Griffen und Seitenverhältnissen, Bild-/Leinwandgröße (mit „scharfen Pixeln“), drehen, spiegeln.

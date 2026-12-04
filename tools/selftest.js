@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-module.exports = function selftest(win, dir) {
+module.exports = function selftest(win, dir, { autostart } = {}) {
   const wc = win.webContents;
   const errors = [];
   wc.on('console-message', (e) => {
@@ -239,6 +239,31 @@ module.exports = function selftest(win, dir) {
       win.setSize(w0, h0);
       await shot('09-standard-apps');
       await js(`document.querySelector('.defaults-buttons .btn:not(.primary)').click(); 1`);
+      // ---------------------------------------------------------- Mit dem System starten (1.4): nur im Testordner
+      const AS = autostart;
+      const saveNow = async (on) => {
+        await js(`T.P.app.settings.autostart = ${on}; window.api.setSettings({ ...T.P.app.settings }); 1`);
+        await new Promise((r) => setTimeout(r, 400));
+      };
+      check('Mit dem System starten: standardmäßig aus', !AS.auto().get() && !AS.tray());
+      await saveNow(true);
+      const entry = AS.auto().entry();
+      check('An: Eintrag beim Anmelden startet unsichtbar (--hidden)', AS.auto().get() && /^Exec=.*--hidden$/m.test(entry) && /^Name=Picline$/m.test(entry), entry.split('\n').find((l) => l.startsWith('Exec=')) || '');
+      check('An: Symbol im Infobereich mit Öffnen und Beenden', !!AS.tray() && AS.menu().filter((m) => m.label).length === 2);
+      win.close();
+      await new Promise((r) => setTimeout(r, 400));
+      check('An: Schließen versteckt nur, Picline läuft weiter', !win.isDestroyed());
+      const asFile = path.join(dir, 'sofort-offen.png');
+      fs.writeFileSync(asFile, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
+      require('electron').app.emit('second-instance', {}, [process.execPath, '.', asFile], dir);
+      let asOpen = false;
+      for (let i = 0; i < 40 && !asOpen; i++) {
+        await new Promise((r) => setTimeout(r, 150));
+        asOpen = await js(`T.P.app.docs.some((d) => d.path === ${JSON.stringify(asFile)})`);
+      }
+      check('Doppelklick auf ein Bild: Fenster kommt nach vorn und das Bild ist sofort offen', AS.revealed() && asOpen);
+      await saveNow(false);
+      check('Aus: Eintrag und Symbol wieder weg', !AS.auto().get() && !AS.tray());
     } catch (e) {
       results.push(`FEHL Ausnahme: ${e.message || e}`);
     }

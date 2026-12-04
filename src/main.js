@@ -2,7 +2,8 @@
 
 // Picline - Hauptprozess: Fenster, Dateien lesen/schreiben, Zwischenablage, Einstellungen und Updates.
 // Malen, Ebenen, Menüs und Dialoge leben komplett im Renderer.
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, nativeTheme, net, clipboard, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, Tray, nativeTheme, net, clipboard, nativeImage } = require('electron');
+const createAutostart = require('./autostart');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -70,14 +71,60 @@ function filesFromArgs(argv, cwd) {
   return out;
 }
 
+// ---------------------------------------------------------------- Mit dem System starten (1.4)
+// An: Start beim Anmelden unsichtbar (--hidden), Symbol im Infobereich, Schließen versteckt nur.
+// Dann ist Picline schon geladen und Bilder gehen per Doppelklick sofort auf.
+let auto = null;
+let tray = null;
+let trayTemplate = null;
+let quitting = false;
+let revealed = false;
+let hiddenNow = false;
+function reveal() {
+  if (!win) return;
+  hiddenNow = false;
+  revealed = true;
+  // im Selbsttest nie ein Fenster zeigen
+  if (selfTest) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+function updateTray() {
+  if (!settings.autostart && !hiddenNow) {
+    if (tray && tray.destroy) tray.destroy();
+    tray = null;
+    trayTemplate = null;
+    return;
+  }
+  trayTemplate = [
+    { label: t('trayOpen'), click: reveal },
+    { type: 'separator' },
+    { label: t('trayQuit'), click: () => {
+      quitting = true;
+      app.quit();
+    } },
+  ];
+  // im Selbsttest kein echtes Symbol in der Taskleiste
+  if (selfTest) {
+    tray = tray || { test: true };
+    return;
+  }
+  if (!tray) {
+    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, '..', 'assets', 'icon.png')).resize({ width: 16, height: 16 }));
+    tray.setToolTip('Picline');
+    tray.on('click', reveal);
+  }
+  tray.setContextMenu(Menu.buildFromTemplate(trayTemplate));
+}
+
 if (!selfTest && !app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (_e, argv, cwd) => {
     const list = filesFromArgs(argv, cwd);
     if (win) {
-      if (win.isMinimized()) win.restore();
-      win.focus();
+      reveal();
       if (list.length) win.webContents.send('app:open-files', list);
     }
   });
@@ -155,7 +202,8 @@ function createWindow() {
   if (state.maximized) win.maximize();
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.once('ready-to-show', () => {
-    if (!selfTest) win.show();
+    // unsichtbar gestartet (beim Anmelden): Fenster bleibt versteckt, bis man es braucht
+    if (!selfTest && !hiddenNow) win.show();
   });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/i.test(url)) shell.openExternal(url);
@@ -176,6 +224,12 @@ function createWindow() {
   win.on('unmaximize', remember);
   // Schließen: erst fragt der Renderer nach ungespeicherten Bildern, dann geht es zu
   win.on('close', (e) => {
+    // mit „Mit dem System starten“ nur verstecken: offene Bilder bleiben, neue gehen sofort auf
+    if (!quitting && !closingAllowed && settings.autostart) {
+      e.preventDefault();
+      win.hide();
+      return;
+    }
     if (closingAllowed || selfTest) return;
     e.preventDefault();
     win.webContents.send('app:closing');
@@ -204,10 +258,15 @@ require('./defaults').setupDefaults({ ...require('./shared/default-types'), ipcM
 ipcMain.handle('settings:get', () => settings);
 ipcMain.handle('settings:set', (_e, next) => {
   const iconsBefore = settings.fileIcons;
+  const wasAuto = !!settings.autostart;
   settings = { ...next, window: settings.window, lookSystem: settings.lookSystem, fileIconsApplied: settings.fileIconsApplied };
   writeJson(userFile('settings.json'), settings);
   if (settings.fileIcons !== iconsBefore) syncFileIcons(true);
   refreshChrome();
+  if (!!settings.autostart !== wasAuto) {
+    if (auto) auto.set(!!settings.autostart);
+    updateTray();
+  }
   return true;
 });
 function syncFileIcons(force) {
@@ -233,6 +292,7 @@ ipcMain.handle('app:relaunch', () => {
 });
 ipcMain.handle('app:relaunch-now', () => {
   if (selfTest) return false;
+  quitting = true;
   app.relaunch();
   closingAllowed = true;
   if (win) win.close();
@@ -463,14 +523,20 @@ app.whenReady().then(() => {
   // Tests/Bilder: Aussehen und hell/dunkel vorgeben
   if (selfTest && process.env.PICLINE_LOOK) settings.look = process.env.PICLINE_LOOK;
   if (selfTest && process.env.PICLINE_MODE) settings.mode = process.env.PICLINE_MODE;
+  auto = createAutostart(app, { id: 'win.mert.Picline', name: 'Picline', testHome: selfTest ? path.join(selfTest, 'autostart') : null });
+  hiddenNow = auto.hiddenStart && !selfTest;
+  // Eintrag fehlt (z. B. nach Umzug des Programms): neu setzen
+  if (settings.autostart && !auto.get()) auto.set(true);
   buildMenu();
   createWindow();
+  updateTray();
   setupAutoUpdate();
   if (!selfTest) setTimeout(() => syncFileIcons(false), 3000);
-  if (selfTest) require(path.join(__dirname, '..', 'tools', testArg === '--siteshots' ? 'siteshots.js' : 'selftest.js'))(win, selfTest);
+  if (selfTest) require(path.join(__dirname, '..', 'tools', testArg === '--siteshots' ? 'siteshots.js' : 'selftest.js'))(win, selfTest, { autostart: { auto: () => auto, tray: () => tray, menu: () => trayTemplate, revealed: () => revealed } });
 });
 
 app.on('before-quit', () => {
+  quitting = true;
   try {
     writeJson(userFile('settings.json'), settings);
   } catch {
@@ -480,4 +546,5 @@ app.on('before-quit', () => {
 app.on('window-all-closed', () => app.quit());
 app.on('activate', () => {
   if (!win) createWindow();
+  else reveal();
 });
