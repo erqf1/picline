@@ -6,6 +6,7 @@ import { makeCanvas, cloneCanvas, clampRect, selectionPath } from './doc.js';
 import { LANGS } from '../../shared/i18n.js';
 import { ACCENTS } from './theme.js';
 import { TOOL_KEYS } from './tools.js';
+import { updatesBox, updatesTitle } from '../../shared/updates-ui.js';
 
 const num = (value, min, max) => h('input', { class: 'input num', type: 'number', value, min, max });
 const field = (label, ...el) => h('label', { class: 'dlg-field' }, h('span', { text: label }), ...el);
@@ -308,6 +309,8 @@ export async function settingsDialog(app) {
     rowS(t('jpgQuality'), sel([100, 95, 92, 90, 85, 80, 70, 60].map((q) => [q, `${q} %`]), s.jpgQuality, (v) => set('jpgQuality', Number(v))), t('jpgQualityHint')),
     rowS(t('setAutostart'), sel([['1', t('on')], ['0', t('off')]], s.autostart ? '1' : '0', (v) => set('autostart', v === '1')), t('setAutostartHint')),
     app.info?.fileIcons ? rowS(t('fileIcons'), sel([['auto', t('fileIconsAuto')], ['light', t('modeLight')], ['dark', t('modeDark')]], s.fileIcons, (v) => set('fileIcons', v)), t('fileIconsHint')) : null,
+    window.api?.updates ? h('div', { class: 'set-title', text: updatesTitle(s.language) }) : null,
+    window.api?.updates ? updatesBox(window.api.updates, s.language, { check: 'upd-check', hint: 'muted' }) : null,
   );
   await dialog({ title: t('settings'), body, wide: true, buttons: [{ label: t('close'), value: 'ok', primary: true }] });
   if (s.language !== before) {
